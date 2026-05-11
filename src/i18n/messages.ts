@@ -4,8 +4,8 @@ export type LocalizedText = Record<Locale, string>
 
 export const messages = {
   appTitle: {
-    en: 'Keyboard Flow',
-    zh: '键盘节奏',
+    en: 'Keyboard Flow Trainer',
+    zh: 'AI CLI 操作训练',
   },
   practiceMode: {
     en: 'Practice mode',
