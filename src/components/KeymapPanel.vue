@@ -6,7 +6,7 @@
         v-if="trainer.mode === 'free'"
         class="guide-toggle"
         type="button"
-        @click="trainer.freeGuideVisible = !trainer.freeGuideVisible"
+        @click="trainer.setFreeGuideVisible(!trainer.freeGuideVisible)"
       >
         {{ trainer.freeGuideVisible ? trainer.t('hide') : trainer.t('show') }}
       </button>

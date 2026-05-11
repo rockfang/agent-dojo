@@ -4,6 +4,7 @@ import { codexLessons, type Lesson, type LessonCheck } from '../profiles/codex/l
 import { freePracticePrompts } from '../profiles/codex/freePrompts'
 import { applyEditorAction, type KeyAction } from '../utils/keymapEngine'
 import { nextHistoryIndex, previousHistoryIndex, searchHistory } from '../utils/history'
+import { loadPreferences, savePreferences } from '../utils/preferences'
 import { scoreLesson } from '../utils/scoring'
 import { messages, text, type Locale, type MessageKey, type LocalizedText } from '../i18n/messages'
 
@@ -25,9 +26,10 @@ export type FlowFeedback = {
 }
 
 export const useTrainerStore = defineStore('trainer', () => {
-  const locale = ref<Locale>('zh')
-  const theme = ref<ThemeMode>('dark')
-  const mode = ref<PracticeMode>('lesson')
+  const preferences = loadPreferences()
+  const locale = ref<Locale>(preferences.locale)
+  const theme = ref<ThemeMode>(preferences.theme)
+  const mode = ref<PracticeMode>(preferences.mode)
   const lessonIndex = ref(0)
   const value = ref(codexLessons[0]?.initialValue ?? '')
   const cursor = ref(codexLessons[0]?.initialCursor ?? codexLessons[0]?.initialValue.length ?? 0)
@@ -55,7 +57,7 @@ export const useTrainerStore = defineStore('trainer', () => {
   const interrupted = ref(false)
   const lessonLocked = ref(false)
   const advanceCountdown = ref<number | null>(null)
-  const freeGuideVisible = ref(true)
+  const freeGuideVisible = ref(preferences.freeGuideVisible)
   let advanceTimer: number | undefined
   let countdownTimer: number | undefined
 
@@ -89,11 +91,13 @@ export const useTrainerStore = defineStore('trainer', () => {
 
   function toggleLocale() {
     locale.value = locale.value === 'en' ? 'zh' : 'en'
+    persistPreferences()
     refreshLocalizedState()
   }
 
   function toggleTheme() {
     theme.value = theme.value === 'dark' ? 'light' : 'dark'
+    persistPreferences()
   }
 
   function refreshLocalizedState() {
@@ -121,6 +125,7 @@ export const useTrainerStore = defineStore('trainer', () => {
 
   function setMode(nextMode: PracticeMode) {
     mode.value = nextMode
+    persistPreferences()
     clearAdvanceTimer()
     historySearchOpen.value = false
     interrupted.value = false
@@ -440,6 +445,20 @@ export const useTrainerStore = defineStore('trainer', () => {
     lessonLocked.value = false
   }
 
+  function setFreeGuideVisible(nextVisible: boolean) {
+    freeGuideVisible.value = nextVisible
+    persistPreferences()
+  }
+
+  function persistPreferences() {
+    savePreferences({
+      freeGuideVisible: freeGuideVisible.value,
+      locale: locale.value,
+      mode: mode.value,
+      theme: theme.value,
+    })
+  }
+
   function log(label: string, detail: string, tone: ActionEntry['tone']) {
     actionLog.value.unshift({
       id: Date.now() + Math.floor(Math.random() * 1000),
@@ -502,6 +521,7 @@ export const useTrainerStore = defineStore('trainer', () => {
     localize,
     toggleLocale,
     toggleTheme,
+    setFreeGuideVisible,
   }
 })
 
