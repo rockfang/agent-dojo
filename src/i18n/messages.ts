@@ -55,6 +55,14 @@ export const messages = {
     en: 'Keymap',
     zh: '快捷键',
   },
+  themeDark: {
+    en: 'Dark',
+    zh: '深色',
+  },
+  themeLight: {
+    en: 'Light',
+    zh: '浅色',
+  },
   cheatsheet: {
     en: 'Cheatsheet',
     zh: '快捷键表',
@@ -258,6 +266,10 @@ export const messages = {
   resetLesson: {
     en: 'Reset',
     zh: '重置',
+  },
+  nextExample: {
+    en: 'Next example',
+    zh: '换一句',
   },
   enterIgnoredInDrill: {
     en: 'Enter is disabled in drills. Use the target shortcut.',

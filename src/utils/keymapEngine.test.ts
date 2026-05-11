@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyEditorAction } from './keymapEngine'
+import { applyEditorAction, getKeyAction } from './keymapEngine'
 
 describe('keymap editor actions', () => {
   it('moves to line boundaries', () => {
@@ -44,5 +44,10 @@ describe('keymap editor actions', () => {
       value: 'write\n test plan',
       cursor: 6,
     })
+  })
+
+  it('maps Shift+Enter and Ctrl+J to newline', () => {
+    expect(getKeyAction({ key: 'Enter', shiftKey: true } as KeyboardEvent)).toBe('newline')
+    expect(getKeyAction({ key: 'j', ctrlKey: true } as KeyboardEvent)).toBe('newline')
   })
 })

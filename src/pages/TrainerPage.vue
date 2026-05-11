@@ -1,5 +1,5 @@
 <template>
-  <main class="trainer-shell">
+  <main class="trainer-shell" :data-theme="trainer.theme">
     <header class="topbar">
       <div>
         <p class="eyebrow">Agent Dojo</p>
@@ -17,6 +17,9 @@
         <div class="topbar-actions">
           <button class="cheatsheet-button" type="button" @click="cheatsheetOpen = true">
             {{ trainer.t('keymap') }}
+          </button>
+          <button class="theme-toggle" type="button" @click="trainer.toggleTheme()">
+            {{ trainer.theme === 'dark' ? trainer.t('themeLight') : trainer.t('themeDark') }}
           </button>
           <button class="locale-toggle" type="button" @click="trainer.toggleLocale()">
             {{ trainer.locale === 'en' ? '中' : 'EN' }}

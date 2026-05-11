@@ -25,6 +25,7 @@ export function getKeyAction(event: KeyboardEvent): KeyAction | null {
     if (key === 'u') return 'kill-line'
     if (key === 'k') return 'kill-to-end'
     if (key === 'w') return 'delete-word-back'
+    if (key === 'j') return 'newline'
     if (key === 'r') return 'history-search'
     if (key === 'l') return 'clear-screen'
     if (key === 'c') return 'interrupt'

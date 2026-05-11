@@ -8,6 +8,7 @@ import { scoreLesson } from '../utils/scoring'
 import { messages, text, type Locale, type MessageKey, type LocalizedText } from '../i18n/messages'
 
 export type PracticeMode = 'free' | 'lesson'
+export type ThemeMode = 'dark' | 'light'
 
 export type ActionEntry = {
   id: number
@@ -25,6 +26,7 @@ export type FlowFeedback = {
 
 export const useTrainerStore = defineStore('trainer', () => {
   const locale = ref<Locale>('zh')
+  const theme = ref<ThemeMode>('dark')
   const mode = ref<PracticeMode>('lesson')
   const lessonIndex = ref(0)
   const value = ref(codexLessons[0]?.initialValue ?? '')
@@ -90,6 +92,10 @@ export const useTrainerStore = defineStore('trainer', () => {
     refreshLocalizedState()
   }
 
+  function toggleTheme() {
+    theme.value = theme.value === 'dark' ? 'light' : 'dark'
+  }
+
   function refreshLocalizedState() {
     if (mode.value === 'free') {
       value.value = localize(freePracticePrompts[Math.max(0, freePromptIndex.value)])
@@ -122,7 +128,8 @@ export const useTrainerStore = defineStore('trainer', () => {
     if (nextMode === 'lesson') {
       resetLesson()
     } else {
-      loadNextFreePrompt()
+      chooseNextFreePrompt()
+      loadFreePrompt()
       flowFeedback.value = {
         label: t('zenLabel'),
         detail: t('zenDetail'),
@@ -135,7 +142,7 @@ export const useTrainerStore = defineStore('trainer', () => {
   function resetLesson() {
     clearAdvanceTimer()
     if (mode.value === 'free') {
-      loadNextFreePrompt()
+      loadFreePrompt()
       flowFeedback.value = {
         label: t('zenLabel'),
         detail: t('zenDetail'),
@@ -144,7 +151,28 @@ export const useTrainerStore = defineStore('trainer', () => {
       return
     }
 
-    chooseLessonVariant()
+    ensureLessonVariant()
+    loadCurrentLessonExercise()
+  }
+
+  function nextExample() {
+    clearAdvanceTimer()
+    if (mode.value === 'free') {
+      chooseNextFreePrompt()
+      loadFreePrompt()
+      flowFeedback.value = {
+        label: t('zenLabel'),
+        detail: t('zenDetail'),
+        tone: 'idle',
+      }
+      return
+    }
+
+    chooseNextLessonVariant()
+    loadCurrentLessonExercise()
+  }
+
+  function loadCurrentLessonExercise() {
     const lesson = currentExercise.value
     value.value = lesson.initialValue
     cursor.value = lesson.initialCursor ?? lesson.initialValue.length
@@ -359,7 +387,13 @@ export const useTrainerStore = defineStore('trainer', () => {
     }, 2000)
   }
 
-  function chooseLessonVariant() {
+  function ensureLessonVariant() {
+    const lesson = currentLesson.value
+    if (lessonVariantIndices.value[lesson.id] !== undefined) return
+    lessonVariantIndices.value = { ...lessonVariantIndices.value, [lesson.id]: 0 }
+  }
+
+  function chooseNextLessonVariant() {
     const lesson = currentLesson.value
     const count = lesson.variants?.length ?? 0
     if (count <= 1) {
@@ -390,8 +424,14 @@ export const useTrainerStore = defineStore('trainer', () => {
     return typeof check.value === 'string' ? check.value : localize(check.value)
   }
 
-  function loadNextFreePrompt() {
+  function chooseNextFreePrompt() {
     freePromptIndex.value = (freePromptIndex.value + 1) % freePracticePrompts.length
+  }
+
+  function loadFreePrompt() {
+    if (freePromptIndex.value < 0) {
+      freePromptIndex.value = 0
+    }
     value.value = localize(freePracticePrompts[freePromptIndex.value])
     cursor.value = value.value.length
     usedActions.value = []
@@ -423,6 +463,7 @@ export const useTrainerStore = defineStore('trainer', () => {
 
   return {
     locale,
+    theme,
     mode,
     lessonIndex,
     lessons: codexLessons,
@@ -446,6 +487,7 @@ export const useTrainerStore = defineStore('trainer', () => {
     freeGuideVisible,
     setMode,
     resetLesson,
+    nextExample,
     selectLesson,
     nextLesson,
     previousLesson,
@@ -459,6 +501,7 @@ export const useTrainerStore = defineStore('trainer', () => {
     t,
     localize,
     toggleLocale,
+    toggleTheme,
   }
 })
 

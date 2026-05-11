@@ -6,6 +6,9 @@
         <button type="button" @click="trainer.resetLesson()">
           {{ trainer.t('resetLesson') }}
         </button>
+        <button type="button" @click="trainer.nextExample()">
+          {{ trainer.t('nextExample') }}
+        </button>
         <span v-if="trainer.interrupted" class="warn">{{ trainer.t('terminalInterrupt') }}</span>
         <span v-else-if="trainer.lessonLocked" class="ok">{{ trainer.t('terminalPass') }}</span>
         <span v-else>{{ trainer.mode === 'lesson' ? trainer.t('drill') : trainer.t('zen') }}</span>

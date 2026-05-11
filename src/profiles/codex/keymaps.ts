@@ -49,7 +49,7 @@ export const codexKeymaps: KeymapRule[] = [
   {
     id: 'newline',
     label: { en: 'New line', zh: '换行' },
-    shortcut: 'Shift + Enter',
+    shortcut: 'Shift + Enter / Ctrl + J',
     description: { en: 'Insert a new line without submitting.', zh: '插入新行，但不提交 prompt。' },
     category: 'editing',
   },
