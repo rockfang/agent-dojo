@@ -96,3 +96,7 @@ export const codexKeymaps: KeymapRule[] = [
     category: 'session',
   },
 ]
+
+export function isKeymapAvailable(keymapId: string, isWindows = false) {
+  return !(isWindows && keymapId === 'delete-word-back')
+}

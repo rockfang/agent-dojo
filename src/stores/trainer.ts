@@ -1,12 +1,14 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { codexLessons, type Lesson, type LessonCheck } from '../profiles/codex/lessons'
+import { isKeymapAvailable } from '../profiles/codex/keymaps'
 import { freePracticePrompts } from '../profiles/codex/freePrompts'
 import { applyEditorAction, type KeyAction } from '../utils/keymapEngine'
 import { nextHistoryIndex, previousHistoryIndex, searchHistory } from '../utils/history'
 import { loadPreferences, savePreferences } from '../utils/preferences'
 import { scoreLesson } from '../utils/scoring'
 import { messages, text, type Locale, type MessageKey, type LocalizedText } from '../i18n/messages'
+import { isWindowsPlatform } from '../utils/platform'
 
 export type PracticeMode = 'free' | 'lesson'
 export type ThemeMode = 'dark' | 'light'
@@ -27,12 +29,13 @@ export type FlowFeedback = {
 
 export const useTrainerStore = defineStore('trainer', () => {
   const preferences = loadPreferences()
+  const lessons = codexLessons.filter((lesson) => isKeymapAvailable(lesson.targetKeymapId, isWindowsPlatform()))
   const locale = ref<Locale>(preferences.locale)
   const theme = ref<ThemeMode>(preferences.theme)
   const mode = ref<PracticeMode>(preferences.mode)
   const lessonIndex = ref(0)
-  const value = ref(codexLessons[0]?.initialValue ?? '')
-  const cursor = ref(codexLessons[0]?.initialCursor ?? codexLessons[0]?.initialValue.length ?? 0)
+  const value = ref(lessons[0]?.initialValue ?? '')
+  const cursor = ref(lessons[0]?.initialCursor ?? lessons[0]?.initialValue.length ?? 0)
   const history = ref<string[]>([
     'explain failing auth tests',
     'refactor cache invalidation path',
@@ -61,7 +64,7 @@ export const useTrainerStore = defineStore('trainer', () => {
   let advanceTimer: number | undefined
   let countdownTimer: number | undefined
 
-  const currentLesson = computed(() => codexLessons[lessonIndex.value])
+  const currentLesson = computed(() => lessons[lessonIndex.value])
   const currentExercise = computed(() => {
     const lesson = currentLesson.value
     const variantIndex = lessonVariantIndices.value[lesson.id] ?? 0
@@ -78,7 +81,7 @@ export const useTrainerStore = defineStore('trainer', () => {
   const filteredHistory = computed(() => searchHistory(history.value, historySearchQuery.value))
   const progress = computed(() => ({
     completed: completedLessonIds.value.size,
-    total: codexLessons.length,
+    total: lessons.length,
   }))
 
   function t(key: MessageKey) {
@@ -203,13 +206,13 @@ export const useTrainerStore = defineStore('trainer', () => {
 
   function nextLesson() {
     clearAdvanceTimer()
-    lessonIndex.value = (lessonIndex.value + 1) % codexLessons.length
+    lessonIndex.value = (lessonIndex.value + 1) % lessons.length
     resetLesson()
   }
 
   function previousLesson() {
     clearAdvanceTimer()
-    lessonIndex.value = (lessonIndex.value - 1 + codexLessons.length) % codexLessons.length
+    lessonIndex.value = (lessonIndex.value - 1 + lessons.length) % lessons.length
     resetLesson()
   }
 
@@ -485,7 +488,7 @@ export const useTrainerStore = defineStore('trainer', () => {
     theme,
     mode,
     lessonIndex,
-    lessons: codexLessons,
+    lessons,
     currentLesson,
     currentExercise,
     value,

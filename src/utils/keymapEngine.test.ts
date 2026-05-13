@@ -50,4 +50,8 @@ describe('keymap editor actions', () => {
     expect(getKeyAction({ key: 'Enter', shiftKey: true } as KeyboardEvent)).toBe('newline')
     expect(getKeyAction({ key: 'j', ctrlKey: true } as KeyboardEvent)).toBe('newline')
   })
+
+  it('maps Ctrl+W to delete the previous word', () => {
+    expect(getKeyAction({ key: 'w', ctrlKey: true } as KeyboardEvent)).toBe('delete-word-back')
+  })
 })

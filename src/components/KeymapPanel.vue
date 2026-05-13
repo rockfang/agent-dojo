@@ -40,8 +40,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { codexKeymaps } from '../profiles/codex/keymaps'
+import { codexKeymaps, isKeymapAvailable } from '../profiles/codex/keymaps'
 import { useTrainerStore } from '../stores/trainer'
+import { isWindowsPlatform } from '../utils/platform'
 
 const trainer = useTrainerStore()
 
@@ -61,6 +62,7 @@ const freeGuideItems = computed(() => {
     'history-search',
   ]
   const shortcutItems = ids
+    .filter((id) => isKeymapAvailable(id, isWindowsPlatform()))
     .map((id) => codexKeymaps.find((keymap) => keymap.id === id))
     .filter((keymap) => keymap !== undefined)
     .map((keymap) => ({
